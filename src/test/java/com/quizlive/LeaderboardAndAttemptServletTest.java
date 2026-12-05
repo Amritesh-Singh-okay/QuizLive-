@@ -9,18 +9,11 @@ import com.quizlive.service.LeaderboardService;
 import com.quizlive.servlet.AttemptServlet;
 import com.quizlive.servlet.LeaderboardServlet;
 import com.quizlive.util.JsonUtil;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.io.PrintWriter;
-import java.io.StringWriter;
-import java.lang.reflect.Proxy;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -110,7 +103,7 @@ class LeaderboardAndAttemptServletTest {
 
     @Test
     void testLeaderboardSuccess() throws Exception {
-        TestContext ctx = new TestContext();
+        ServletExchange ctx = new ServletExchange();
         ctx.parameters.put("quizId", new String[]{"1"});
 
         leaderboardServlet.service(ctx.request, ctx.response);
@@ -125,7 +118,7 @@ class LeaderboardAndAttemptServletTest {
 
     @Test
     void testLeaderboardMissingQuizId() throws Exception {
-        TestContext ctx = new TestContext();
+        ServletExchange ctx = new ServletExchange();
 
         leaderboardServlet.service(ctx.request, ctx.response);
 
@@ -136,7 +129,7 @@ class LeaderboardAndAttemptServletTest {
 
     @Test
     void testAttemptServletUnauthenticated() throws Exception {
-        TestContext ctx = new TestContext();
+        ServletExchange ctx = new ServletExchange();
 
         attemptServlet.service(ctx.request, ctx.response);
 
@@ -145,9 +138,9 @@ class LeaderboardAndAttemptServletTest {
 
     @Test
     void testAttemptServletListUserAttempts() throws Exception {
-        TestContext ctx = new TestContext();
+        ServletExchange ctx = new ServletExchange();
         AppUser student = AppUser.create(5, "Student", "student@quizlive.com", "h", "s", Role.PARTICIPANT, null);
-        ctx.sessionHolder.attributes.put("user", student);
+        ctx.attributes.put("user", student);
 
         attemptServlet.service(ctx.request, ctx.response);
 
@@ -160,9 +153,9 @@ class LeaderboardAndAttemptServletTest {
 
     @Test
     void testAttemptServletListQuizAttemptsForbiddenForParticipant() throws Exception {
-        TestContext ctx = new TestContext();
+        ServletExchange ctx = new ServletExchange();
         AppUser student = AppUser.create(5, "Student", "student@quizlive.com", "h", "s", Role.PARTICIPANT, null);
-        ctx.sessionHolder.attributes.put("user", student);
+        ctx.attributes.put("user", student);
         ctx.parameters.put("quizId", new String[]{"1"});
 
         attemptServlet.service(ctx.request, ctx.response);
@@ -172,9 +165,9 @@ class LeaderboardAndAttemptServletTest {
 
     @Test
     void testAttemptServletListQuizAttemptsAllowedForCreator() throws Exception {
-        TestContext ctx = new TestContext();
+        ServletExchange ctx = new ServletExchange();
         AppUser creator = AppUser.create(2, "Creator", "creator@quizlive.com", "h", "s", Role.CREATOR, null);
-        ctx.sessionHolder.attributes.put("user", creator);
+        ctx.attributes.put("user", creator);
         ctx.parameters.put("quizId", new String[]{"1"});
 
         attemptServlet.service(ctx.request, ctx.response);
@@ -188,9 +181,9 @@ class LeaderboardAndAttemptServletTest {
 
     @Test
     void testAttemptServletListCreatorSubmissions() throws Exception {
-        TestContext ctx = new TestContext();
+        ServletExchange ctx = new ServletExchange();
         AppUser creator = AppUser.create(2, "Creator", "creator@quizlive.com", "h", "s", Role.CREATOR, null);
-        ctx.sessionHolder.attributes.put("user", creator);
+        ctx.attributes.put("user", creator);
 
         attemptServlet.service(ctx.request, ctx.response);
 
@@ -199,71 +192,5 @@ class LeaderboardAndAttemptServletTest {
         assertTrue((Boolean) body.get("success"));
         List<?> data = (List<?>) body.get("data");
         assertEquals(1, data.size());
-    }
-
-    private static class TestContext {
-        private String method = "GET";
-        private String contextPath = "/quizlive";
-        private final Map<String, String[]> parameters = new HashMap<>();
-        private int status = 200;
-        private final StringWriter responseWriter = new StringWriter();
-        private final SessionHolder sessionHolder = new SessionHolder();
-
-        final HttpServletRequest request;
-        final HttpServletResponse response;
-        final HttpSession session;
-
-        TestContext() {
-            this.session = (HttpSession) Proxy.newProxyInstance(
-                    HttpSession.class.getClassLoader(),
-                    new Class<?>[]{HttpSession.class},
-                    (proxy, m, args) -> switch (m.getName()) {
-                        case "getAttribute" -> sessionHolder.attributes.get((String) args[0]);
-                        case "setAttribute" -> {
-                            sessionHolder.attributes.put((String) args[0], args[1]);
-                            yield null;
-                        }
-                        default -> null;
-                    }
-            );
-
-            this.request = (HttpServletRequest) Proxy.newProxyInstance(
-                    HttpServletRequest.class.getClassLoader(),
-                    new Class<?>[]{HttpServletRequest.class},
-                    (proxy, m, args) -> switch (m.getName()) {
-                        case "getMethod" -> method;
-                        case "getContextPath" -> contextPath;
-                        case "getParameter" -> {
-                            String[] vals = parameters.get((String) args[0]);
-                            yield (vals != null && vals.length > 0) ? vals[0] : null;
-                        }
-                        case "getParameterMap" -> parameters;
-                        case "getSession" -> sessionHolder.attributes.isEmpty() && !sessionHolder.attributes.containsKey("user") ? (args.length > 0 && !(Boolean) args[0] ? null : session) : session;
-                        default -> null;
-                    }
-            );
-
-            this.response = (HttpServletResponse) Proxy.newProxyInstance(
-                    HttpServletResponse.class.getClassLoader(),
-                    new Class<?>[]{HttpServletResponse.class},
-                    (proxy, m, args) -> switch (m.getName()) {
-                        case "setStatus" -> {
-                            status = (int) args[0];
-                            yield null;
-                        }
-                        case "getStatus" -> status;
-                        case "getWriter" -> new PrintWriter(responseWriter);
-                        default -> null;
-                    }
-            );
-        }
-
-        String getResponseBody() {
-            return responseWriter.toString();
-        }
-    }
-
-    private static class SessionHolder {
-        final Map<String, Object> attributes = new HashMap<>();
     }
 }

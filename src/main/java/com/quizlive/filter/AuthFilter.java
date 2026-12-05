@@ -42,6 +42,7 @@ public class AuthFilter implements Filter {
             "/unauthorized.jsp",
             "/quizzes",
             "/api/quizzes",
+            "/api/practice",
             "/api/auth/login",
             "/api/login",
             "/api/auth/register",
