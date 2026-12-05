@@ -78,9 +78,12 @@ class EnvConfigTest {
     }
 
     @Test
-    @DisplayName("Verify DATABASE_URL URI parsing when set as system property")
+    @DisplayName("Verify URI credentials follow the active database configuration")
     void testDatabaseUriParsing() {
-        String uriKey = "DATABASE_URL";
+        String uriKey = "DB_URL";
+        String previousUrl = System.getProperty(uriKey);
+        String previousUser = EnvConfig.getDbUser();
+        String previousPassword = EnvConfig.getDbPassword();
         try {
             System.setProperty(uriKey, "mysql://testuser:testpass@mysql.railway.internal:3306/productiondb");
             String resolvedUrl = EnvConfig.getDbUrl();
@@ -88,7 +91,10 @@ class EnvConfigTest {
             assertEquals("testuser", EnvConfig.getDbUser());
             assertEquals("testpass", EnvConfig.getDbPassword());
         } finally {
-            System.clearProperty(uriKey);
+            if (previousUrl == null) System.clearProperty(uriKey);
+            else System.setProperty(uriKey, previousUrl);
         }
+        assertEquals(previousUser, EnvConfig.getDbUser());
+        assertTrue(previousPassword.equals(EnvConfig.getDbPassword()), "Restoring the URL must restore the original password");
     }
 }

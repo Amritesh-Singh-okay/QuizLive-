@@ -6,11 +6,19 @@
 [![MySQL](https://img.shields.io/badge/MySQL-8.0%20InnoDB-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
 [![HikariCP](https://img.shields.io/badge/HikariCP-5.1.0%20Pool-2C8EBB?style=for-the-badge)](https://github.com/brettwooldridge/HikariCP)
 [![WebSocket](https://img.shields.io/badge/WebSocket-JSR%20356-009688?style=for-the-badge)](https://jakarta.ee/specifications/websocket/2.1/)
-[![Tests](https://img.shields.io/badge/JUnit%205-111%20PASSED%20(100%25)-brightgreen?style=for-the-badge&logo=junit5&logoColor=white)]()
+[![Verify QuizLive](https://github.com/Amritesh-Singh-okay/QuizLive-/actions/workflows/verify.yml/badge.svg)](https://github.com/Amritesh-Singh-okay/QuizLive-/actions/workflows/verify.yml)
 [![Docker](https://img.shields.io/badge/Docker-Multi--Stage%20Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 
-> **QuizLive** is a production-grade, high-concurrency, real-time proctored online assessment platform built in pure modern Java (**Jakarta EE 10 / Servlet 6.0**, **WebSocket 2.1**, **HikariCP**, and **Embedded Apache Tomcat 10.1**).  
-> Designed with a **Zero-Trust Server-Authoritative Architecture**, QuizLive prevents cheating at the network, client, and protocol layers while delivering sub-second cold starts and live millisecond leaderboard synchronization.
+QuizLive is a Java web application for running timed classroom quizzes. Creators publish assessments, participants join by code and submit answers, and the leaderboard updates as results arrive. Guests can play a three-question practice round with instant explanations.
+
+## Assessment evidence
+
+| Marking criterion | Where to see it |
+| --- | --- |
+| Servlet implementation · 10 (GUI rubric) | On the home page, answer a practice question. `GET /api/practice` returns prompts. `POST /api/practice` validates and grades a choice in [PracticeServlet](src/main/java/com/quizlive/servlet/PracticeServlet.java). The timed assessment uses separate start and submit servlets. |
+| Code quality and testing · 10 (web) / execution · 5 (GUI) | Run the verification workflow below. JUnit covers servlet responses, scoring, data access and the full HTTP quiz lifecycle. The browser check plays a round and verifies the phone navigation. |
+| Teamwork and collaboration · 5 (web) | Open a pull request using the [review template](.github/pull_request_template.md). Link the implementation task, ask a teammate to reproduce the change, and link their review to the follow-up commit. The resulting PR records who did and reviewed the work. |
+| Innovation and extra effort · 2 (both) | Play the unranked practice round, try a wrong answer and inspect the explanation. In a timed quiz, compare the participant's score history with the live leaderboard. |
 
 ---
 
@@ -350,7 +358,7 @@ All SQL operations are isolated behind 7 DAO interface contracts:
 
 ### 1. Jakarta Servlets & Web Filters
 
-- **16 Jakarta Servlets (`@WebServlet`):** Full REST API coverage for authentication, quiz authoring, host controls, attempt grading, and administration.
+- **Jakarta servlets (`@WebServlet`):** Full REST API coverage for authentication, quiz authoring, host controls, attempt grading, and administration.
 - **[`AuthFilter`](src/main/java/com/quizlive/filter/AuthFilter.java#L21):** Intercepts all traffic, validates active HTTP sessions, and whitelists public assets.
 - **[`RoleFilter`](src/main/java/com/quizlive/filter/RoleFilter.java#L19):** Enforces strict Role-Based Access Control across `/admin/*`, `/creator/*`, and `/participant/*`.
 
@@ -373,44 +381,18 @@ flowchart LR
 
 ---
 
-## 🧪 Automated Test Suite (111 / 111 Tests Passing)
+## Verification
 
-QuizLive includes **111 automated tests** verifying unit logic, JDBC DAOs, concurrency executors, and end-to-end browser flows:
+The [verification workflow](.github/workflows/verify.yml) starts a disposable MySQL 8 service, loads the schema and sample records, runs the Java suite, packages the WAR and drives a Chromium browser through the public quiz room. Each run retains its Surefire reports. The database tests create and modify sample records, so run the full suite against a dedicated test database.
 
+For a quick servlet check from a clean clone, run either command. These tests exercise grading, missing or invalid choices, guest access and history metrics without a running database.
+
+```powershell
+.\mvnw.cmd "-Dtest=PracticeServletTest,LeaderboardAndAttemptServletTest" test
 ```
-[INFO] -------------------------------------------------------
-[INFO]  T E S T S
-[INFO] -------------------------------------------------------
-[INFO] Running com.quizlive.ActiveAttemptRegistryTest          (3 tests  - PASSED)
-[INFO] Running com.quizlive.AdminAndMessagingServletTest        (5 tests  - PASSED)
-[INFO] Running com.quizlive.AppLauncherAndHealthTest           (2 tests  - PASSED)
-[INFO] Running com.quizlive.AttemptDaoTest                     (3 tests  - PASSED)
-[INFO] Running com.quizlive.AttemptModelTest                   (2 tests  - PASSED)
-[INFO] Running com.quizlive.AuthServiceTest                    (6 tests  - PASSED)
-[INFO] Running com.quizlive.AuthServletTest                    (11 tests - PASSED)
-[INFO] Running com.quizlive.BrowserAndEndToEndVerificationTest (1 test   - PASSED)
-[INFO] Running com.quizlive.CreatorRankAndQuizCodeTest         (15 tests - PASSED)
-[INFO] Running com.quizlive.DbConnectionTest                   (2 tests  - PASSED)
-[INFO] Running com.quizlive.EnumsAndExceptionsTest             (3 tests  - PASSED)
-[INFO] Running com.quizlive.EnvConfigTest                      (5 tests  - PASSED)
-[INFO] Running com.quizlive.JsonUtilAndFilterTest              (2 tests  - PASSED)
-[INFO] Running com.quizlive.LeaderboardAndAttemptServletTest   (7 tests  - PASSED)
-[INFO] Running com.quizlive.LeaderboardEndpointTest            (5 tests  - PASSED)
-[INFO] Running com.quizlive.LeaderboardServiceTest             (2 tests  - PASSED)
-[INFO] Running com.quizlive.MessageAndSettingsDaoTest          (2 tests  - PASSED)
-[INFO] Running com.quizlive.PasswordUtilTest                   (3 tests  - PASSED)
-[INFO] Running com.quizlive.QuizAndQuestionModelTest           (3 tests  - PASSED)
-[INFO] Running com.quizlive.QuizAndScoringServiceTest          (3 tests  - PASSED)
-[INFO] Running com.quizlive.QuizAttemptLifecycleServletTest    (2 tests  - PASSED)
-[INFO] Running com.quizlive.QuizDaoTest                        (3 tests  - PASSED)
-[INFO] Running com.quizlive.QuizManagementServletTest          (7 tests  - PASSED)
-[INFO] Running com.quizlive.QuizSchedulerServiceTest           (2 tests  - PASSED)
-[INFO] Running com.quizlive.UserDaoTest                        (4 tests  - PASSED)
-[INFO] Running com.quizlive.UserHierarchyTest                  (2 tests  - PASSED)
-[INFO] Running com.quizlive.WaitingRoomAndHostTest             (6 tests  - PASSED)
-[INFO] 
-[INFO] Results: Tests run: 111, Failures: 0, Errors: 0, Skipped: 0
-[INFO] BUILD SUCCESS
+
+```bash
+bash mvnw -Dtest=PracticeServletTest,LeaderboardAndAttemptServletTest test
 ```
 
 ---
@@ -428,13 +410,11 @@ git clone https://github.com/Amritesh-Singh-okay/QuizLive-.git
 cd QuizLive-
 cp .env.example .env
 
-# 2. Run Test Suite (111 Tests)
-.\mvnw.cmd test          # Windows
-./mvnw test              # Linux / macOS
+# 2. Set DB_HOST, DB_NAME, DB_USER and DB_PASSWORD in .env for local MySQL.
 
 # 3. Launch Embedded Tomcat Server
 .\mvnw.cmd compile exec:java   # Windows
-./mvnw compile exec:java       # Linux / macOS
+bash mvnw compile exec:java    # Linux / macOS
 ```
 - Web Application: **`http://localhost:8080/quizlive`**
 - Health Diagnostic: **`http://localhost:8080/quizlive/health`**
@@ -458,11 +438,12 @@ All accounts share the default password: **`password123`**
 | **Student Participant 1** | `alice@quizlive.com` | `password123` | Joins waiting rooms, takes exams, views ranks |
 | **Student Participant 2** | `bob@quizlive.com` | `password123` | Multi-user competition and live leaderboard tests |
 
-### 5-Minute Evaluator Demonstration
-1. **Admin Approval (OOP & RBAC):** Login as `admin@quizlive.com` $\rightarrow$ Approve pending quizzes in the approval queue.
-2. **Creator Host & Waiting Room (WebSockets):** Login as `creator@quizlive.com` $\rightarrow$ Click **Host Live Quiz** on *"Core Java Fundamentals"* (Code: `JAVA101`).
-3. **Student Joining & Proctoring (Anti-Cheat):** In another window/incognito, login as `alice@quizlive.com` $\rightarrow$ Enter code `JAVA101`. Watch the creator's student counter increment in real time. Creator clicks **Start Quiz** $\rightarrow$ Alice's screen transitions automatically. Switch tabs to test proctoring telemetry.
-4. **Instant WebSocket Leaderboard (Concurrency):** Open `/leaderboard.jsp?quizId=1` in a separate tab. Submit Alice's exam and observe the live ranking update instantly without page reload.
+### Five-minute class demonstration
+
+1. Open the quiz room as a guest. Answer all three practice questions, read the explanations, and replay the round.
+2. Sign in as the creator and create a new quiz with one question worth four points. Approve it from the admin moderation queue if it is pending.
+3. In a separate browser session, sign in as Alice, enter the new quiz code and submit an answer. Using a new quiz avoids the one-attempt limit on the seeded examples.
+4. Compare Alice's submission history with the leaderboard. Show the score, elapsed time and accuracy. Open the team's pull request to show the test report, review comments and any changes made after review.
 
 ---
 

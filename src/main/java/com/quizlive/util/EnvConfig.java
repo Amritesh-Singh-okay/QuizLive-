@@ -36,8 +36,6 @@ public final class EnvConfig {
 
     private static final Map<String, String> DOTENV_MAP;
     private static final Properties CLASSPATH_PROPERTIES;
-    private static String parsedDbUserFromUrl = null;
-    private static String parsedDbPassFromUrl = null;
 
     static {
         CLASSPATH_PROPERTIES = loadClasspathProperties();
@@ -214,15 +212,7 @@ public final class EnvConfig {
         return get("db.driver", "com.mysql.cj.jdbc.Driver");
     }
 
-    /**
-     * Resolves the JDBC URL. Handles:
-     * - DB_URL / DATABASE_URL / MYSQL_URL
-     * - RFC standard URIs (mysql://user:pass@host:port/database)
-     * - Disaggregated parameters (DB_HOST, DB_PORT, DB_NAME, DB_SSL)
-     * - Classpath db.url default
-     */
-    public static String getDbUrl() {
-        // 1. Direct explicit DB_URL or db.url
+    private static String configuredDbUrl() {
         String directUrl = get("DB_URL", null);
         if (directUrl == null) {
             directUrl = get("JDBC_DATABASE_URL", null);
@@ -233,7 +223,18 @@ public final class EnvConfig {
         if (directUrl == null) {
             directUrl = get("MYSQL_URL", null);
         }
+        return directUrl;
+    }
 
+    /**
+     * Resolves the JDBC URL. Handles:
+     * - DB_URL / DATABASE_URL / MYSQL_URL
+     * - RFC standard URIs (mysql://user:pass@host:port/database)
+     * - Disaggregated parameters (DB_HOST, DB_PORT, DB_NAME, DB_SSL)
+     * - Classpath db.url default
+     */
+    public static String getDbUrl() {
+        String directUrl = configuredDbUrl();
         if (directUrl != null && !directUrl.trim().isEmpty()) {
             directUrl = directUrl.trim();
             if (directUrl.startsWith("jdbc:")) {
@@ -265,7 +266,6 @@ public final class EnvConfig {
 
     /**
      * Converts a standard mysql://[user[:password]@]host[:port]/database[?query] URI to a JDBC URL.
-     * Also extracts and caches username/password if present in user-info.
      */
     private static String convertUriToJdbc(String uriString) {
         try {
@@ -276,14 +276,6 @@ public final class EnvConfig {
             String host = uri.getHost() != null ? uri.getHost() : "localhost";
             int port = uri.getPort() != -1 ? uri.getPort() : 3306;
             String path = uri.getPath() != null && uri.getPath().length() > 1 ? uri.getPath().substring(1) : "quizlive";
-
-            if (uri.getUserInfo() != null) {
-                String[] userPass = uri.getUserInfo().split(":", 2);
-                parsedDbUserFromUrl = userPass[0];
-                if (userPass.length > 1) {
-                    parsedDbPassFromUrl = userPass[1];
-                }
-            }
 
             StringBuilder jdbc = new StringBuilder("jdbc:mysql://");
             jdbc.append(host).append(":").append(port).append("/").append(path);
@@ -296,14 +288,28 @@ public final class EnvConfig {
 
             return jdbc.toString();
         } catch (Exception e) {
-            LOGGER.warn("Failed to parse database URI '{}', returning as-is: {}", uriString, e.getMessage());
+            LOGGER.warn("Could not parse the configured database URI");
             return uriString;
         }
     }
 
+    private static String[] configuredUriCredentials() {
+        String value = configuredDbUrl();
+        if (value != null && (value.startsWith("mysql://") || value.startsWith("mysqls://"))) {
+            try {
+                String userInfo = URI.create(value).getUserInfo();
+                if (userInfo != null) return userInfo.split(":", 2);
+            } catch (IllegalArgumentException ignored) {
+                // Fall back to the separately configured database credentials.
+            }
+        }
+        return new String[0];
+    }
+
     public static String getDbUser() {
-        if (parsedDbUserFromUrl != null && !parsedDbUserFromUrl.trim().isEmpty()) {
-            return parsedDbUserFromUrl;
+        String[] credentials = configuredUriCredentials();
+        if (credentials.length > 0 && !credentials[0].isBlank()) {
+            return credentials[0];
         }
         String user = get("DB_USER", get("MYSQLUSER", get("MYSQL_USER", get("DB_USERNAME", null))));
         if (user != null && !user.trim().isEmpty()) {
@@ -313,8 +319,9 @@ public final class EnvConfig {
     }
 
     public static String getDbPassword() {
-        if (parsedDbPassFromUrl != null) {
-            return parsedDbPassFromUrl;
+        String[] credentials = configuredUriCredentials();
+        if (credentials.length > 1) {
+            return credentials[1];
         }
         String pass = get("DB_PASSWORD", get("MYSQLPASSWORD", get("MYSQL_PASSWORD", get("DB_PASS", null))));
         if (pass != null) {

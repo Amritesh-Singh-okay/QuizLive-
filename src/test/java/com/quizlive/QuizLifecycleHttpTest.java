@@ -3,8 +3,6 @@ package com.quizlive;
 import com.quizlive.model.AppUser;
 import com.quizlive.model.Quiz;
 import com.quizlive.model.enums.QuizStatus;
-import com.quizlive.model.enums.Role;
-import com.quizlive.util.DatabaseInitializer;
 import com.quizlive.util.DbConnectionUtil;
 import com.quizlive.util.JsonUtil;
 import org.apache.catalina.startup.Tomcat;
@@ -13,9 +11,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.InputStreamReader;
 import java.net.CookieManager;
 import java.net.CookiePolicy;
 import java.net.URI;
@@ -35,22 +30,19 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class BrowserAndEndToEndVerificationTest {
+class QuizLifecycleHttpTest {
 
     private static Tomcat tomcat;
-    private static final int PORT = 8092;
-    private static final String BASE_URL = "http://localhost:" + PORT + "/quizlive";
+    private static String baseUrl;
 
     private static final List<Integer> createdQuizIds = new ArrayList<>();
     private static final List<Integer> createdUserIds = new ArrayList<>();
 
     @BeforeAll
     static void startServer() throws Exception {
-        DatabaseInitializer.initialize();
-        tomcat = AppLauncher.createServer(PORT, "/quizlive");
+        tomcat = AppLauncher.createServer(0, "/quizlive");
         tomcat.start();
-        // Wait briefly for server ready
-        Thread.sleep(1000);
+        baseUrl = "http://127.0.0.1:" + tomcat.getConnector().getLocalPort() + "/quizlive";
     }
 
     @AfterAll
@@ -90,8 +82,8 @@ class BrowserAndEndToEndVerificationTest {
     }
 
     @Test
-    @DisplayName("Complete end-to-end lifecycle: Register creator -> Admin approves rank -> Direct publish -> Private quiz by code -> Participant joins -> Headless Chrome rendering")
-    void testEndToEndLifecycleWithBrowserRendering() throws Exception {
+    @DisplayName("Complete end-to-end lifecycle: Register creator -> Admin approves rank -> Direct publish -> Private quiz by code -> Participant joins -> Graded submission")
+    void testEndToEndLifecycle() throws Exception {
         long stamp = System.currentTimeMillis();
 
         // 1. Teacher registers as a quiz creator
@@ -108,7 +100,7 @@ class BrowserAndEndToEndVerificationTest {
                 + "&role=CREATOR";
 
         HttpRequest regReq = HttpRequest.newBuilder()
-                .uri(URI.create(BASE_URL + "/register"))
+                .uri(URI.create(baseUrl + "/register"))
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString(registerBody))
                 .build();
@@ -127,7 +119,7 @@ class BrowserAndEndToEndVerificationTest {
 
         // Log teacher in
         HttpRequest loginReq = HttpRequest.newBuilder()
-                .uri(URI.create(BASE_URL + "/login"))
+                .uri(URI.create(baseUrl + "/login"))
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString("email=" + java.net.URLEncoder.encode(teacherEmail, "UTF-8") + "&password=password123"))
                 .build();
@@ -149,7 +141,7 @@ class BrowserAndEndToEndVerificationTest {
         );
 
         HttpRequest createQ1Req = HttpRequest.newBuilder()
-                .uri(URI.create(BASE_URL + "/api/quizzes/create"))
+                .uri(URI.create(baseUrl + "/api/quizzes/create"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(JsonUtil.toJson(quiz1Payload)))
                 .build();
@@ -173,7 +165,7 @@ class BrowserAndEndToEndVerificationTest {
                 .build();
 
         HttpRequest adminLoginReq = HttpRequest.newBuilder()
-                .uri(URI.create(BASE_URL + "/login"))
+                .uri(URI.create(baseUrl + "/login"))
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString("email=admin@quizlive.com&password=password123"))
                 .build();
@@ -181,7 +173,7 @@ class BrowserAndEndToEndVerificationTest {
 
         // Admin updates creator rank to VERIFIED
         HttpRequest updateRankReq = HttpRequest.newBuilder()
-                .uri(URI.create(BASE_URL + "/api/admin/users/update-rank"))
+                .uri(URI.create(baseUrl + "/api/admin/users/update-rank"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(JsonUtil.toJson(Map.of(
                         "userId", teacherUser.getId(),
@@ -194,7 +186,7 @@ class BrowserAndEndToEndVerificationTest {
 
         // 4. Teacher can directly publish Quiz 1 without waiting for admin approval
         HttpRequest publishQ1Req = HttpRequest.newBuilder()
-                .uri(URI.create(BASE_URL + "/api/quizzes/approve"))
+                .uri(URI.create(baseUrl + "/api/quizzes/approve"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(JsonUtil.toJson(Map.of(
                         "quizId", quiz1Id,
@@ -225,7 +217,7 @@ class BrowserAndEndToEndVerificationTest {
         );
 
         HttpRequest createQ2Req = HttpRequest.newBuilder()
-                .uri(URI.create(BASE_URL + "/api/quizzes/create"))
+                .uri(URI.create(baseUrl + "/api/quizzes/create"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(JsonUtil.toJson(quiz2Payload)))
                 .build();
@@ -250,14 +242,14 @@ class BrowserAndEndToEndVerificationTest {
 
         // Login as student Alice
         HttpRequest studentLoginReq = HttpRequest.newBuilder()
-                .uri(URI.create(BASE_URL + "/login"))
+                .uri(URI.create(baseUrl + "/login"))
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString("email=alice@quizlive.com&password=password123"))
                 .build();
         studentClient.send(studentLoginReq, HttpResponse.BodyHandlers.ofString());
 
         HttpRequest catalogReq = HttpRequest.newBuilder()
-                .uri(URI.create(BASE_URL + "/api/quizzes"))
+                .uri(URI.create(baseUrl + "/api/quizzes"))
                 .GET()
                 .build();
         HttpResponse<String> catalogRes = studentClient.send(catalogReq, HttpResponse.BodyHandlers.ofString());
@@ -273,7 +265,7 @@ class BrowserAndEndToEndVerificationTest {
 
         // 7. Student looks up Quiz 2 using access code
         HttpRequest codeLookupReq = HttpRequest.newBuilder()
-                .uri(URI.create(BASE_URL + "/api/quizzes?code=" + privateCode))
+                .uri(URI.create(baseUrl + "/api/quizzes?code=" + privateCode))
                 .GET()
                 .build();
         HttpResponse<String> codeLookupRes = studentClient.send(codeLookupReq, HttpResponse.BodyHandlers.ofString());
@@ -283,26 +275,32 @@ class BrowserAndEndToEndVerificationTest {
 
         // 8. Student starts attempt using access code
         HttpRequest startAttemptReq = HttpRequest.newBuilder()
-                .uri(URI.create(BASE_URL + "/api/attempts/start"))
+                .uri(URI.create(baseUrl + "/api/attempts/start"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(JsonUtil.toJson(Map.of("code", privateCode))))
                 .build();
         HttpResponse<String> startAttemptRes = studentClient.send(startAttemptReq, HttpResponse.BodyHandlers.ofString());
         assertEquals(201, startAttemptRes.statusCode());
         Map<?, ?> attemptData = JsonUtil.fromJson(startAttemptRes.body(), Map.class);
-        int attemptId = ((Number) ((Map<?, ?>) attemptData.get("data")).get("attemptId")).intValue();
+        Map<?, ?> started = (Map<?, ?>) attemptData.get("data");
+        int attemptId = ((Number) started.get("attemptId")).intValue();
+        Map<?, ?> question = (Map<?, ?>) ((List<?>) started.get("questions")).getFirst();
+        int questionId = ((Number) question.get("id")).intValue();
 
         // 9. Student submits attempt
         HttpRequest submitReq = HttpRequest.newBuilder()
-                .uri(URI.create(BASE_URL + "/api/attempts/submit"))
+                .uri(URI.create(baseUrl + "/api/attempts/submit"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(JsonUtil.toJson(Map.of(
                         "attemptId", attemptId,
-                        "answers", Map.of("1", "A")
+                        "answers", Map.of(String.valueOf(questionId), "A")
                 ))))
                 .build();
         HttpResponse<String> submitRes = studentClient.send(submitReq, HttpResponse.BodyHandlers.ofString());
         assertEquals(200, submitRes.statusCode());
+        Map<?, ?> result = (Map<?, ?>) JsonUtil.fromJson(submitRes.body(), Map.class).get("data");
+        assertEquals(10.0, result.get("score"));
+        assertEquals(100.0, result.get("percentage"));
 
         // 10. Student attempts to start again using access code -> receives 409 Conflict with quizId in payload
         HttpResponse<String> repeatStartRes = studentClient.send(startAttemptReq, HttpResponse.BodyHandlers.ofString());
@@ -315,7 +313,7 @@ class BrowserAndEndToEndVerificationTest {
         // 11. Verify Server-Rendered JSP Pages with Authenticated Sessions
         // A. Creator Dashboard with Teacher Session
         HttpRequest creatorDashReq = HttpRequest.newBuilder()
-                .uri(URI.create(BASE_URL + "/creator/dashboard.jsp"))
+                .uri(URI.create(baseUrl + "/creator/dashboard.jsp"))
                 .GET()
                 .build();
         HttpResponse<String> creatorDashRes = teacherClient.send(creatorDashReq, HttpResponse.BodyHandlers.ofString());
@@ -329,7 +327,7 @@ class BrowserAndEndToEndVerificationTest {
 
         // B. Participant Dashboard with Student Session
         HttpRequest studentDashReq = HttpRequest.newBuilder()
-                .uri(URI.create(BASE_URL + "/participant/dashboard.jsp"))
+                .uri(URI.create(baseUrl + "/participant/dashboard.jsp"))
                 .GET()
                 .build();
         HttpResponse<String> studentDashRes = studentClient.send(studentDashReq, HttpResponse.BodyHandlers.ofString());
@@ -342,7 +340,7 @@ class BrowserAndEndToEndVerificationTest {
 
         // C. Take Quiz Page with Student Session
         HttpRequest takeQuizReq = HttpRequest.newBuilder()
-                .uri(URI.create(BASE_URL + "/participant/take-quiz.jsp?code=" + privateCode))
+                .uri(URI.create(baseUrl + "/participant/take-quiz.jsp?code=" + privateCode))
                 .GET()
                 .build();
         HttpResponse<String> takeQuizRes = studentClient.send(takeQuizReq, HttpResponse.BodyHandlers.ofString());
@@ -353,7 +351,7 @@ class BrowserAndEndToEndVerificationTest {
 
         // D. Leaderboard Page
         HttpRequest boardReq = HttpRequest.newBuilder()
-                .uri(URI.create(BASE_URL + "/leaderboard.jsp?quizId=" + quiz2Id))
+                .uri(URI.create(baseUrl + "/leaderboard.jsp?quizId=" + quiz2Id))
                 .GET()
                 .build();
         HttpResponse<String> boardRes = studentClient.send(boardReq, HttpResponse.BodyHandlers.ofString());
@@ -362,52 +360,11 @@ class BrowserAndEndToEndVerificationTest {
         assertTrue(boardHtml.contains("Live Standings"), "Leaderboard should render Live Standings");
         assertTrue(boardHtml.contains("LEADERBOARD_CONFIG"), "Leaderboard should render LEADERBOARD_CONFIG");
 
-        // 12. Real headless browser execution via Chrome or Edge
-        File chromeExe = new File("C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe");
-        if (!chromeExe.exists()) {
-            chromeExe = new File("C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe");
-        }
-
-        if (chromeExe.exists()) {
-            // Render Live Leaderboard in real browser engine
-            String browserLeaderboardDom = runBrowserDumpDom(chromeExe.getAbsolutePath(), BASE_URL + "/leaderboard.jsp?quizId=" + quiz2Id);
-            assertNotNull(browserLeaderboardDom);
-            assertTrue(browserLeaderboardDom.contains("Live Standings"), "Browser should render Live Standings");
-            assertTrue(browserLeaderboardDom.contains("quiz-select"), "Browser should render quiz selector dropdown");
-
-            // Render Public Portal in real browser engine
-            String browserIndexDom = runBrowserDumpDom(chromeExe.getAbsolutePath(), BASE_URL + "/index.jsp");
-            assertNotNull(browserIndexDom);
-            assertTrue(browserIndexDom.contains("QuizLive"), "Browser should render QuizLive brand");
-            assertTrue(browserIndexDom.contains("Practice round"), "Browser should render the guest practice round");
-        }
-    }
-
-    private static String runBrowserDumpDom(String browserPath, String url) {
-        try {
-            List<String> cmd = new ArrayList<>();
-            cmd.add(browserPath);
-            cmd.add("--headless=new");
-            cmd.add("--disable-gpu");
-            cmd.add("--no-sandbox");
-            cmd.add("--dump-dom");
-            cmd.add(url);
-
-            ProcessBuilder pb = new ProcessBuilder(cmd);
-            pb.redirectErrorStream(true);
-            Process proc = pb.start();
-
-            StringBuilder sb = new StringBuilder();
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(proc.getInputStream()))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    sb.append(line).append("\n");
-                }
-            }
-            proc.waitFor();
-            return sb.toString();
-        } catch (Exception e) {
-            return "";
-        }
+        HttpClient guest = HttpClient.newHttpClient();
+        HttpRequest practice = HttpRequest.newBuilder(URI.create(baseUrl + "/api/practice")).GET().build();
+        HttpResponse<String> warmup = guest.send(practice, HttpResponse.BodyHandlers.ofString());
+        assertEquals(200, warmup.statusCode());
+        List<?> prompts = (List<?>) JsonUtil.fromJson(warmup.body(), Map.class).get("data");
+        assertEquals(3, prompts.size());
     }
 }
