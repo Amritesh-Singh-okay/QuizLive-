@@ -19,10 +19,10 @@
 
 <div class="container">
     <!-- Header & Controls -->
-    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+    <div class="workspace-heading">
         <div>
             <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.35rem;">
-                <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--text-primary);">
+                <h1>
                     Live Standings
                 </h1>
                 <span id="ws-status-badge" class="live-badge">

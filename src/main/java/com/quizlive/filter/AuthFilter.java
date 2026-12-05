@@ -33,6 +33,10 @@ public class AuthFilter implements Filter {
     private static final Set<String> PUBLIC_EXACT_PATHS = Set.of(
             "/",
             "/index.jsp",
+            "/favicon.svg",
+            "/favicon.ico",
+            "/privacy.jsp",
+            "/terms.jsp",
             "/login",
             "/login.jsp",
             "/register",

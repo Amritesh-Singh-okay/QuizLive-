@@ -20,26 +20,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><%= pageTitle %></title>
     <link rel="icon" type="image/svg+xml" href="${pageContext.request.contextPath}/favicon.svg">
-    <link rel="alternate icon" href="${pageContext.request.contextPath}/favicon.ico">
+    <meta name="theme-color" content="#173d30">
     <link rel="stylesheet" href="<%= contextPath %>/css/style.css">
 </head>
 <body>
-    <div id="toast-container" class="toast-container"></div>
+    <a href="#main-content" class="skip-link">Skip to content</a>
+    <div aria-live="polite" id="toast-container" class="toast-container"></div>
 
     <header class="navbar">
         <div class="container">
             <a href="<%= contextPath %>/index.jsp" class="nav-brand">
-                <span class="brand-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M4.93 19.07L19.07 4.93" stroke="#60527A" stroke-width="1.8" />
-                        <circle cx="12" cy="12" r="4" fill="#60527A" />
-                    </svg>
-                </span>
+                <img class="brand-icon" src="<%= contextPath %>/favicon.svg" width="34" height="34" alt="">
                 <span class="brand-name">QuizLive</span>
-                <span class="brand-badge">Clinical Engine</span>
             </a>
 
-            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
+            <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="3" y1="6" x2="21" y2="6"/>
                     <line x1="3" y1="12" x2="21" y2="12"/>
@@ -70,7 +65,7 @@
                     <% } %>
 
                     <li class="user-chip">
-                        <span><%= currentUser.getName() %></span>
+                        <span><%= org.apache.tomcat.util.security.Escape.htmlElementContent(currentUser.getName()) %></span>
                         <% if (currentUser.getRole() == Role.ADMIN) { %>
                             <span class="badge badge-admin">Admin</span>
                         <% } else if (currentUser.getRole() == Role.CREATOR) { %>
@@ -85,4 +80,4 @@
         </div>
     </header>
 
-    <main class="main-content">
+    <main class="main-content" id="main-content" tabindex="-1">

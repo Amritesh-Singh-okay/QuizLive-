@@ -10,14 +10,14 @@
 <jsp:include page="/WEB-INF/views/layout/header.jsp" />
 
 <div class="container">
-    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+    <div class="workspace-heading">
         <div>
             <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-                <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--text-primary); margin: 0;">
+                <h1>
                     Creator Studio
                 </h1>
                 <span class="badge" style="<%= canDirectPublish ? "background: rgba(59, 115, 84, 0.15); color: #3B7354; border: 1px solid rgba(59, 115, 84, 0.35); font-weight: 700;" : "background: rgba(184, 115, 51, 0.15); color: #B87333; border: 1px solid rgba(184, 115, 51, 0.35);" %>">
-                    <%= canDirectPublish ? "★ Verified Teacher Rank (Direct Publishing Enabled)" : "Standard Creator (" + rankName + " — Moderation Required)" %>
+                    <%= canDirectPublish ? "Verified Teacher Rank (Direct Publishing Enabled)" : "Standard Creator (" + rankName + " — Moderation Required)" %>
                 </span>
             </div>
             <p style="color: var(--text-secondary); font-size: 0.95rem; margin-top: 0.35rem;">

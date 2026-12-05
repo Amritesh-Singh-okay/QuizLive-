@@ -6,23 +6,13 @@
 
     <footer class="footer">
         <div class="container">
-            <div style="display: flex; flex-direction: column; gap: 0.35rem;">
-                <div>
-                    <strong>QuizLive</strong> &copy; <%= java.time.Year.now().getValue() %>: Proctored Assessment Platform. All rights reserved.
-                </div>
-                <div style="font-size: 0.8rem; color: var(--text-muted);">
-                    Dedicated to transparent, reliable, and proctored examination workflows.
-                </div>
-            </div>
-            <div style="display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap;">
-                <span class="live-badge" style="font-size: 0.75rem;">
-                    <span class="live-dot"></span> System Operational
-                </span>
-                <a href="<%= footerContextPath %>/privacy.jsp" style="color: var(--text-muted); font-size: 0.8rem;">Privacy Policy</a>
-                <a href="<%= footerContextPath %>/terms.jsp" style="color: var(--text-muted); font-size: 0.8rem;">Terms and Conditions</a>
-                <a href="<%= footerContextPath %>/health" target="_blank" style="color: var(--text-muted); font-size: 0.8rem;">Health Check</a>
-                <a href="<%= footerContextPath %>/leaderboard.jsp" style="color: var(--text-muted); font-size: 0.8rem;">Live Board</a>
-            </div>
+            <strong>QuizLive &copy; <%= java.time.Year.now().getValue() %></strong>
+            <nav aria-label="Footer" class="footer-links">
+                <a href="<%= footerContextPath %>/privacy.jsp">Privacy</a>
+                <a href="<%= footerContextPath %>/terms.jsp">Terms</a>
+                <a href="<%= footerContextPath %>/health">Service health</a>
+                <a href="<%= footerContextPath %>/leaderboard.jsp">Leaderboard</a>
+            </nav>
         </div>
     </footer>
 
@@ -32,7 +22,7 @@
             var menu = document.getElementById('nav-menu');
             if (toggle && menu) {
                 toggle.addEventListener('click', function() {
-                    menu.classList.toggle('show');
+                    toggle.setAttribute('aria-expanded', String(menu.classList.toggle('show')));
                 });
             }
 

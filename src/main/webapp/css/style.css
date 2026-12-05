@@ -1,42 +1,36 @@
-/* ==========================================================================
-   QuizLive - Design System
-   Healthcare-inspired, calm, trustworthy, modern aesthetic
-   Palette: Warm Ivory, Subtle Plum, Soft Lavender, Muted Violet, Muted Green
-   ========================================================================== */
-
 :root {
     /* Surfaces & Backgrounds */
-    --bg-page: #FAF8F5;
+    --bg-page: #f4f5ef;
     --bg-surface: #FFFFFF;
-    --bg-surface-alt: #F4EFEA;
+    --bg-surface-alt: #eef1e8;
     --bg-card: #FFFFFF;
 
     /* Borders */
-    --border-color: #E6E0D8;
-    --border-subtle: #EFEAE4;
-    --border-focus: #60527A;
+    --border-color: #d6ded5;
+    --border-subtle: #e6ebe3;
+    --border-focus: #225a49;
 
-    /* Typography / Plum Spectrum */
-    --text-primary: #2E2638;
-    --heading-color: #3D3349;
-    --text-secondary: #6B6375;
-    --text-muted: #6B6375;
+    /* Typography */
+    --text-primary: #172c24;
+    --heading-color: #1c3027;
+    --text-secondary: #53655b;
+    --text-muted: #53655b;
 
     /* Accents & Primary Brand */
-    --primary: #60527A;
-    --primary-hover: #4D4064;
-    --primary-light: #F3F0FA;
+    --primary: #225a49;
+    --primary-hover: #163f33;
+    --primary-light: #edf5e8;
     --primary-contrast: #FFFFFF;
 
-    --lavender-soft: #E3DEF2;
-    --lavender-border: #D4CDE8;
+    --lavender-soft: #dcf0cb;
+    --lavender-border: #bfd2b8;
 
-    /* Clinical Functional States */
+    /* Feedback */
     --success: #3B7354;
     --success-bg: #E8F2EC;
     --success-border: #C2DEC9;
 
-    --warning: #B87333;
+    --warning: #915925;
     --warning-bg: #FDF3E7;
     --warning-border: #F3D9BA;
 
@@ -44,17 +38,19 @@
     --danger-bg: #FBEBEB;
     --danger-border: #F2C7C8;
 
-    /* Radii - Crisp, refined corners; NO pill buttons */
+    /* Corners and elevation */
     --radius-xs: 4px;
-    --radius-sm: 6px;
-    --radius-md: 8px;
-    --radius-lg: 10px;
+    --radius-sm: 9px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
 
-    /* Restrained, soft shadows */
-    --shadow-sm: 0 1px 3px rgba(46, 38, 56, 0.05);
-    --shadow-md: 0 4px 12px rgba(46, 38, 56, 0.06);
-    --shadow-lg: 0 10px 24px rgba(46, 38, 56, 0.08);
 
+    --shadow-sm: 0 2px 3px #152d2008, 0 8px 20px -12px #193f302c;
+    --shadow-md: 0 4px 8px #1736290b, 0 18px 38px -16px #163a2a30;
+    --shadow-lg: 0 22px 55px -16px #1734294d;
+
+    --citrus: #d1ef81;
+    --font-display: Georgia, "Times New Roman", serif;
     --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -66,6 +62,7 @@
 
 body {
     background-color: var(--bg-page);
+    background-image: radial-gradient(ellipse at 82% 0, #dfeadb99, transparent 44rem);
     color: var(--text-primary);
     font-family: var(--font-sans);
     line-height: 1.6;
@@ -108,7 +105,8 @@ a:hover {
    Navigation Bar
    ========================================================================== */
 .navbar {
-    background-color: var(--bg-surface);
+    background: #fbfcf7f5;
+    box-shadow: 0 3px 18px #223d2e0c;
     border-bottom: 1px solid var(--border-color);
     position: sticky;
     top: 0;
@@ -143,22 +141,10 @@ a:hover {
     justify-content: center;
 }
 
-.brand-badge {
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    padding: 0.15rem 0.5rem;
-    border-radius: var(--radius-xs);
-    background-color: var(--primary-light);
-    color: var(--primary);
-    border: 1px solid var(--lavender-border);
-}
-
 .nav-menu {
     display: flex;
     align-items: center;
-    gap: 1.15rem;
+    gap: clamp(0.25rem, 0.8vw, 0.85rem);
     list-style: none;
 }
 
@@ -226,12 +212,13 @@ a:hover {
 }
 
 .btn-primary {
-    background-color: var(--primary);
+    background: linear-gradient(160deg, #316f58, var(--primary));
+    box-shadow: inset 0 1px #ffffff24, 0 3px 7px #1c543426;
     color: #FFFFFF;
     border-color: var(--primary);
 }
 .btn-primary:hover {
-    background-color: var(--primary-hover);
+    background: var(--primary-hover);
     border-color: var(--primary-hover);
     color: #FFFFFF;
     text-decoration: none;
@@ -244,8 +231,8 @@ a:hover {
     border-color: var(--border-color);
 }
 .btn-secondary:hover {
-    background-color: #ECE5DE;
-    border-color: #D8D0C6;
+    background-color: #e4ebdc;
+    border-color: #bed0bd;
     color: var(--text-primary);
     text-decoration: none;
 }
@@ -367,13 +354,13 @@ a:hover {
 }
 
 .card:hover {
-    border-color: #D6CEC4;
+    border-color: #a7bca8;
 }
 
 .card-header {
     padding: 1.15rem 1.4rem;
     border-bottom: 1px solid var(--border-color);
-    background-color: #FCFAF8;
+    background-color: #f7f9f4;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -392,7 +379,7 @@ a:hover {
 .card-footer {
     padding: 1rem 1.4rem;
     border-top: 1px solid var(--border-color);
-    background-color: #FCFAF8;
+    background-color: #f7f9f4;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -407,7 +394,7 @@ a:hover {
 }
 
 .stat-card {
-    background-color: var(--bg-surface);
+    background: linear-gradient(120deg, #ffffff 56%, #edf4e8);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
     padding: 1.25rem 1.4rem;
@@ -418,6 +405,7 @@ a:hover {
 }
 
 .stat-value {
+    font-variant-numeric: tabular-nums;
     font-size: 1.85rem;
     font-weight: 700;
     color: var(--text-primary);
@@ -522,7 +510,7 @@ a:hover {
 }
 
 .table tr:hover td {
-    background-color: #FAF8F5;
+    background-color: #f4f5ef;
 }
 
 /* ==========================================================================
@@ -895,7 +883,7 @@ a:hover {
     border-right: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
-    background-color: #FAF8F5;
+    background-color: #f4f5ef;
 }
 
 .chat-contacts-header {
@@ -938,7 +926,7 @@ a:hover {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background-color: #FCFAF8;
+    background-color: #f7f9f4;
 }
 
 .chat-messages {
@@ -1050,7 +1038,7 @@ a:hover {
 /* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
     .nav-toggle {
         display: block;
     }
@@ -1072,6 +1060,9 @@ a:hover {
         display: flex;
     }
 
+}
+
+@media (max-width: 900px) {
     .podium-container {
         grid-template-columns: 1fr;
     }
@@ -1087,5 +1078,71 @@ a:hover {
 
     .chat-contacts {
         max-height: 200px;
+    }
+}
+
+.brand-name {
+    font-size: 1.35rem;
+    letter-spacing: -.055em;
+}
+
+.footer-links, .workspace-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.workspace-heading {
+    padding: clamp(1.35rem, 3vw, 2.5rem);
+    margin-bottom: 1.6rem;
+    justify-content: space-between;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background: radial-gradient(ellipse at 100% 0, #d4e8bcaa, transparent 60%),
+                linear-gradient(115deg, #fff, #f2f6eb);
+    box-shadow: var(--shadow-md);
+}
+
+.workspace-heading h1 {
+    font: 500 clamp(1.9rem, 4vw, 3rem)/1.1 var(--font-display);
+    letter-spacing: -.045em;
+    margin: 0 0 .45rem;
+}
+
+.workspace-heading > *, .stat-grid > * { min-width: 0; }
+
+.skip-link {
+    position: fixed;
+    top: .5rem;
+    left: .5rem;
+    transform: translateY(-160%);
+    z-index: 1200;
+    background: white;
+    padding: .6rem 1rem;
+}
+
+.skip-link:focus { transform: none; }
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid #2c7558;
+    outline-offset: 3px;
+}
+
+[hidden] { display: none !important; }
+
+@media (max-width: 600px) {
+    .container { padding-inline: 1rem; }
+    .main-content { padding-block: 1rem 2rem; }
+    .workspace-heading { align-items: flex-start; }
+    .nav-menu { max-height: 80vh; overflow-y: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
     }
 }

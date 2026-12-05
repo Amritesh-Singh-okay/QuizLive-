@@ -8,9 +8,9 @@
 <jsp:include page="/WEB-INF/views/layout/header.jsp" />
 
 <div class="container">
-    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+    <div class="workspace-heading">
         <div>
-            <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--text-primary);">
+            <h1>
                 Administrator Console
             </h1>
             <p style="color: var(--text-secondary); font-size: 0.95rem;">
