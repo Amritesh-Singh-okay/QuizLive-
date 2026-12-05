@@ -96,7 +96,7 @@
                     </p>
                 </div>
                 <form id="join-code-form" onsubmit="joinQuizByCode(event)" style="display: flex; gap: 0.5rem; width: 100%; max-width: 400px;">
-                    <input type="text" id="join-access-code" class="form-control" placeholder="Enter Access Code (e.g. BIO101)" maxlength="32" style="font-weight: 700; text-transform: uppercase; font-family: monospace; letter-spacing: 0.04em;" required>
+                    <input type="text" id="join-access-code" aria-label="Quiz access code" class="form-control" placeholder="Enter Access Code (e.g. BIO101)" maxlength="32" style="font-weight: 700; text-transform: uppercase; font-family: monospace; letter-spacing: 0.04em;" required>
                     <button type="submit" id="join-code-btn" class="btn btn-primary" style="white-space: nowrap;">
                         Join Quiz &rarr;
                     </button>
@@ -116,7 +116,7 @@
             Loading quizzes...
         </div>
 
-        <div id="quiz-cards-grid" class="stat-grid" style="display: none; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));">
+        <div id="quiz-cards-grid" class="stat-grid" style="display: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));">
             <!-- Quiz cards rendered via JS -->
         </div>
 
@@ -175,6 +175,7 @@
         var grid = document.getElementById('quiz-cards-grid');
         var empty = document.getElementById('no-quizzes-msg');
 
+        loading.textContent = 'Loading quizzes...';
         loading.style.display = 'block';
         grid.style.display = 'none';
         empty.style.display = 'none';
@@ -183,7 +184,8 @@
             .then(function(res) { return res.json(); })
             .then(function(resData) {
                 loading.style.display = 'none';
-                if (!resData || !resData.success || !resData.data || resData.data.length === 0) {
+                if (!resData.success || !Array.isArray(resData.data)) throw new Error("Could not load data");
+                if (resData.data.length === 0) {
                     empty.style.display = 'block';
                     document.getElementById('stat-available').textContent = '0';
                     return;
@@ -199,7 +201,6 @@
                     card.style.display = 'flex';
                     card.style.flexDirection = 'column';
 
-                    var qCount = (q.questions && q.questions.length) ? q.questions.length : (q.totalPoints ? (q.totalPoints / 10) : 'Multiple');
                     var durationMin = Math.round(q.durationSeconds / 60);
 
                     card.innerHTML =
@@ -214,9 +215,6 @@
                             '<div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">' +
                                 '<span class="badge" style="background: var(--bg-surface-alt); border: 1px solid var(--border-color); color: var(--text-secondary);">' +
                                     durationMin + ' min (' + q.durationSeconds + 's)' +
-                                '</span>' +
-                                '<span class="badge" style="background: var(--bg-surface-alt); border: 1px solid var(--border-color); color: var(--text-secondary);">' +
-                                    qCount + ' Questions' +
                                 '</span>' +
                                 (q.accessCode ? '<span class="badge" style="background: var(--bg-surface-alt); border: 1px solid var(--border-color); color: var(--text-secondary); font-family: monospace;">🔑 ' + escapeHtml(q.accessCode) + '</span>' : '') +
                             '</div>' +
@@ -236,6 +234,8 @@
                 grid.style.display = 'grid';
             })
             .catch(function(err) {
+                loading.style.display = 'block';
+                document.getElementById('stat-available').textContent = '--';
                 loading.textContent = 'Failed to load quizzes. Please refresh.';
             });
     }
@@ -294,7 +294,8 @@
         fetch(contextPath + '/api/attempts')
             .then(function(res) { return res.json(); })
             .then(function(resData) {
-                if (!resData || !resData.success || !resData.data || resData.data.length === 0) {
+                if (!resData.success || !Array.isArray(resData.data)) throw new Error("Could not load data");
+                if (resData.data.length === 0) {
                     tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-secondary); padding: 2rem;">No previous attempts recorded.</td></tr>';
                     document.getElementById('stat-completed').textContent = '0';
                     document.getElementById('stat-avg-score').textContent = 'N/A';
@@ -310,10 +311,14 @@
                 tbody.innerHTML = '';
                 attempts.forEach(function(a) {
                     var tr = document.createElement('tr');
-                    var perc = (a.percentage != null) ? a.percentage.toFixed(1) + '%' : (a.maxScore > 0 ? ((a.score / a.maxScore) * 100).toFixed(1) + '%' : '--');
-                    if (a.status === 'SUBMITTED' || a.status === 'AUTO_SUBMITTED') {
-                        totalPerc += (a.percentage != null) ? a.percentage : 0;
+                    var completed = a.status === 'SUBMITTED' || a.status === 'AUTO_SUBMITTED';
+                    var perc = '&mdash;';
+                    if (completed && a.maxScore > 0) {
+                        totalPerc += a.percentage;
                         submittedCount++;
+                        perc = '<span class="score-percent">' + a.percentage.toFixed(1) + '%</span>' +
+                               '<meter class="score-meter" aria-label="Score percentage" min="0" max="100" value="' +
+                               a.percentage + '"></meter>';
                     }
 
                     var switchesBadge = (a.tabSwitches > 0)
@@ -322,12 +327,12 @@
 
                     var statusBadge = (a.status === 'SUBMITTED') ? '<span class="badge badge-approved">Submitted</span>' :
                                       (a.status === 'AUTO_SUBMITTED') ? '<span class="badge badge-pending">Auto-Submitted</span>' :
-                                      '<span class="badge badge-participant">' + a.status + '</span>';
+                                      '<span class="badge badge-participant">In progress</span>';
 
                     tr.innerHTML =
                         '<td>#' + a.id + '</td>' +
-                        '<td><strong>Quiz #' + a.quizId + '</strong></td>' +
-                        '<td><strong>' + a.score + '</strong> / ' + a.maxScore + '</td>' +
+                        '<td><strong>' + escapeHtml(a.quizTitle || 'Quiz #' + a.quizId) + '</strong></td>' +
+                        '<td>' + (completed ? a.score + ' / ' + a.maxScore : '&mdash;') + '</td>' +
                         '<td>' + perc + '</td>' +
                         '<td>' + (a.formattedDuration || formatDuration(a.durationSeconds)) + '</td>' +
                         '<td>' + switchesBadge + '</td>' +
@@ -344,6 +349,8 @@
                 }
             })
             .catch(function(err) {
+                document.getElementById('stat-completed').textContent = '--';
+                document.getElementById('stat-avg-score').textContent = '--';
                 tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--danger); padding: 2rem;">Error loading history.</td></tr>';
             });
     }

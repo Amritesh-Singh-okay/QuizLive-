@@ -2,6 +2,7 @@ package com.quizlive.util;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
@@ -46,6 +47,10 @@ public final class JsonUtil {
 
     public static String toJson(Object obj) {
         return GSON.toJson(obj);
+    }
+
+    public static JsonObject toJsonObject(Object model) {
+        return GSON.toJsonTree(model).getAsJsonObject();
     }
 
     public static <T> T fromJson(String json, Class<T> clazz) {

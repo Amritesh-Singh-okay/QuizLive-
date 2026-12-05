@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -75,6 +76,12 @@ class LeaderboardAndAttemptServletTest {
             public List<Attempt> listByUser(int userId) {
                 Attempt a = new Attempt();
                 a.setId(101);
+                a.setScore(3);
+                a.setMaxScore(4);
+                a.setQuizTitle("Core Java");
+                a.setStatus(com.quizlive.model.enums.AttemptStatus.SUBMITTED);
+                a.setStartedAt(new Timestamp(10_000));
+                a.setSubmittedAt(new Timestamp(75_000));
                 a.setUserId(userId);
                 a.setQuizId(1);
                 return List.of(a);
@@ -149,6 +156,12 @@ class LeaderboardAndAttemptServletTest {
         assertTrue((Boolean) body.get("success"));
         List<?> data = (List<?>) body.get("data");
         assertEquals(1, data.size());
+        Map<?, ?> row = (Map<?, ?>) data.get(0);
+        assertEquals("Core Java", row.get("quizTitle"));
+        assertEquals(75.0, row.get("percentage"));
+        assertEquals(65.0, row.get("durationSeconds"));
+        assertEquals("1m 5s", row.get("formattedDuration"));
+        assertEquals(3.0, row.get("score"));
     }
 
     @Test

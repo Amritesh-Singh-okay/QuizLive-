@@ -385,6 +385,9 @@ a:hover {
     justify-content: space-between;
 }
 
+.score-percent { font-variant-numeric: tabular-nums; font-weight: 650; }
+.score-meter { display: block; width: 5rem; height: .65rem; accent-color: var(--primary); }
+
 /* Stat Cards */
 .stat-grid {
     display: grid;

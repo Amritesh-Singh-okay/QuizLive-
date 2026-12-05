@@ -1,5 +1,6 @@
 package com.quizlive.servlet;
 
+import com.google.gson.JsonObject;
 import com.quizlive.dao.AttemptDao;
 import com.quizlive.dao.impl.AttemptDaoImpl;
 import com.quizlive.model.AppUser;
@@ -43,25 +44,33 @@ public class AttemptServlet extends HttpServlet {
 
         String quizIdParam = req.getParameter("quizId");
         try {
+            List<Attempt> attempts;
             if (quizIdParam != null && !quizIdParam.trim().isEmpty()) {
                 if (user.getRole() != Role.ADMIN && user.getRole() != Role.CREATOR) {
                     JsonUtil.sendError(resp, HttpServletResponse.SC_FORBIDDEN, "Only creators or admins can view all submissions for a quiz");
                     return;
                 }
                 int quizId = Integer.parseInt(quizIdParam.trim());
-                List<Attempt> attempts = attemptDao.listByQuiz(quizId);
-                JsonUtil.sendSuccess(resp, attempts);
+                attempts = attemptDao.listByQuiz(quizId);
             } else if (user.getRole() == Role.CREATOR) {
-                List<Attempt> attempts = attemptDao.listByCreator(user.getId());
-                JsonUtil.sendSuccess(resp, attempts);
+                attempts = attemptDao.listByCreator(user.getId());
             } else {
-                List<Attempt> attempts = attemptDao.listByUser(user.getId());
-                JsonUtil.sendSuccess(resp, attempts);
+                attempts = attemptDao.listByUser(user.getId());
             }
+            JsonUtil.sendSuccess(resp, attempts.stream().map(AttemptServlet::historyRow).toList());
         } catch (NumberFormatException e) {
             JsonUtil.sendError(resp, HttpServletResponse.SC_BAD_REQUEST, "Invalid quizId format");
         } catch (SQLException e) {
             JsonUtil.sendError(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Database error retrieving attempts");
         }
+    }
+
+    // Gson serializes fields. Include the metrics computed by the domain model as well.
+    private static JsonObject historyRow(Attempt attempt) {
+        JsonObject row = JsonUtil.toJsonObject(attempt);
+        row.addProperty("percentage", attempt.getPercentage());
+        row.addProperty("durationSeconds", attempt.getDurationSeconds());
+        row.addProperty("formattedDuration", attempt.getFormattedDuration());
+        return row;
     }
 }
