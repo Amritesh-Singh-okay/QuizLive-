@@ -42,7 +42,7 @@
                 </div>
             </form>
 
-            <div style="margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color);">
+            <div id="demo-profiles" style="scroll-margin-top: 6rem; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color);">
                 <p style="font-size: 0.775rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 0.65rem;">
                     Demo Account Profiles
                 </p>

@@ -379,7 +379,7 @@ class BrowserAndEndToEndVerificationTest {
             String browserIndexDom = runBrowserDumpDom(chromeExe.getAbsolutePath(), BASE_URL + "/index.jsp");
             assertNotNull(browserIndexDom);
             assertTrue(browserIndexDom.contains("QuizLive"), "Browser should render QuizLive brand");
-            assertTrue(browserIndexDom.contains("Proctored Examination Engine"), "Browser should render hero banner");
+            assertTrue(browserIndexDom.contains("Practice round"), "Browser should render the guest practice round");
         }
     }
 

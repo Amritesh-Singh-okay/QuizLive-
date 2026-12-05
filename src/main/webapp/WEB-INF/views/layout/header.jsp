@@ -22,6 +22,9 @@
     <link rel="icon" type="image/svg+xml" href="${pageContext.request.contextPath}/favicon.svg">
     <meta name="theme-color" content="#173d30">
     <link rel="stylesheet" href="<%= contextPath %>/css/style.css">
+    <% if ("home".equals(activeNav)) { %>
+        <link rel="stylesheet" href="<%= contextPath %>/css/home.css">
+    <% } %>
 </head>
 <body>
     <a href="#main-content" class="skip-link">Skip to content</a>
